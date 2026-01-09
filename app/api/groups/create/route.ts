@@ -6,9 +6,16 @@ import { setMemberSession } from "@/lib/utils/cookies";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, description } = body;
+    const { name, description, creatorName } = body;
 
     // Validate input
+    if (!creatorName || typeof creatorName !== "string" || creatorName.trim().length === 0) {
+      return NextResponse.json(
+        { success: false, error: "Creator name is required" },
+        { status: 400 }
+      );
+    }
+
     if (!name || typeof name !== "string" || name.trim().length === 0) {
       return NextResponse.json(
         { success: false, error: "Group name is required" },
@@ -69,12 +76,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create the creator as first member (using default display_name "You")
+    // Create the creator as first member (using creator's actual name)
     const { data: member, error: memberError } = await supabase
       .from("members")
       .insert({
         group_id: group.id,
-        display_name: "You",
+        display_name: creatorName.trim(),
         email: null,
         is_creator: true,
       })

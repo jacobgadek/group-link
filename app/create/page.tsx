@@ -6,6 +6,7 @@ import Link from "next/link";
 
 export default function CreateGroupPage() {
   const router = useRouter();
+  const [creatorName, setCreatorName] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -19,6 +20,11 @@ export default function CreateGroupPage() {
     setValidationError(null);
 
     // Client-side validation
+    if (!creatorName.trim() || creatorName.trim().length < 1) {
+      setValidationError("Your name is required");
+      return;
+    }
+
     if (!name.trim() || name.trim().length < 1) {
       setValidationError("Group name is required");
       return;
@@ -35,6 +41,7 @@ export default function CreateGroupPage() {
         body: JSON.stringify({
           name: name.trim(),
           description: description.trim() || null,
+          creatorName: creatorName.trim(),
         }),
       });
 
@@ -83,6 +90,37 @@ export default function CreateGroupPage() {
             
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Creator Name */}
+              <div>
+                <label
+                  htmlFor="creatorName"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Your Name *
+                </label>
+                <input
+                  id="creatorName"
+                  type="text"
+                  value={creatorName}
+                  onChange={(e) => {
+                    setCreatorName(e.target.value);
+                    if (validationError && validationError.includes("name")) {
+                      setValidationError(null);
+                    }
+                  }}
+                  placeholder="Enter your name"
+                  required
+                  minLength={1}
+                  maxLength={100}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg hover:border-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 min-h-11"
+                  disabled={isLoading}
+                />
+                {validationError && validationError.includes("Your name") && (
+                  <p className="mt-1 text-xs text-red-600">{validationError}</p>
+                )}
+              </div>
+
+              {/* Group Name */}
               <div>
                 <label
                   htmlFor="name"
@@ -96,7 +134,7 @@ export default function CreateGroupPage() {
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (validationError) {
+                    if (validationError && validationError.includes("Group name")) {
                       setValidationError(null);
                     }
                   }}
@@ -107,7 +145,7 @@ export default function CreateGroupPage() {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg hover:border-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 min-h-11"
                   disabled={isLoading}
                 />
-                {validationError && validationError.includes("name") && (
+                {validationError && validationError.includes("Group name") && (
                   <p className="mt-1 text-xs text-red-600">{validationError}</p>
                 )}
               </div>
@@ -131,7 +169,7 @@ export default function CreateGroupPage() {
                 />
               </div>
               
-              {(error || (validationError && !validationError.includes("name"))) && (
+              {(error || (validationError && !validationError.includes("name") && !validationError.includes("Your name") && !validationError.includes("Group name"))) && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
                   {error || validationError}
                 </div>
