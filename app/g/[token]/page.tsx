@@ -97,7 +97,7 @@ export default async function GroupPage({ params }: PageProps) {
 
   // Check if user has a member cookie for this group
   const session = await getMemberSession();
-  let isJoined = session?.groupToken === token && session?.memberId;
+  let isJoined: boolean = !!(session?.groupToken === token && session?.memberId);
 
   let currentMember: Member | null = null;
 
